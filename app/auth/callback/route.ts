@@ -13,6 +13,6 @@ export async function GET(request: Request) {
         }
     }
 
-    // URL to redirect to after sign in process completes
-    return NextResponse.redirect(new URL('/build', request.url))
+    // Redirect back to login with error when code is missing or exchange fails
+    return NextResponse.redirect(new URL('/login?error=auth_callback_failed', request.url))
 }

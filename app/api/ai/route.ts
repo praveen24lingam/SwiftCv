@@ -17,14 +17,14 @@ export async function POST(req: Request) {
         const { action, data } = await req.json()
         const supabase = createClient()
 
-        // 1. Authenticate user
-        const { data: { session }, error: authError } = await supabase.auth.getSession()
+        // 1. Authenticate user server-side (getUser verifies JWT with Supabase Auth)
+        const { data: { user }, error: authError } = await supabase.auth.getUser()
 
-        if (authError || !session) {
+        if (authError || !user) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
         }
 
-        const userId = session.user.id
+        const userId = user.id
 
         // 2. Rate Limiting Check
         const { data: profile, error: profileError } = await supabase
