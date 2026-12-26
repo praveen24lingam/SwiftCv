@@ -7,6 +7,13 @@ const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || '');
 
 export async function POST(req: Request) {
     try {
+        if (!process.env.GEMINI_API_KEY) {
+            return NextResponse.json(
+                { error: 'AI service is not configured (missing GEMINI_API_KEY)' },
+                { status: 503 }
+            )
+        }
+
         const { action, data } = await req.json()
         const supabase = createClient()
 

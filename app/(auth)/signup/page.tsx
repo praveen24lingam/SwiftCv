@@ -28,8 +28,8 @@ export default function SignupPage() {
     const [authError, setAuthError] = useState('')
 
     const supabase = createBrowserClient(
-        process.env.NEXT_PUBLIC_SUPABASE_URL!,
-        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+        process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://placeholder.supabase.co',
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'placeholder'
     )
 
     const handleEmailSignup = async (e: React.FormEvent) => {
@@ -48,6 +48,7 @@ export default function SignupPage() {
 
         setLoading(true)
         try {
+            const appUrl = (process.env.NEXT_PUBLIC_APP_URL || window.location.origin).replace(/\/+$/, '')
             const { error } = await supabase.auth.signUp({
                 email,
                 password,
@@ -55,7 +56,7 @@ export default function SignupPage() {
                     data: {
                         full_name: fullName,
                     },
-                    emailRedirectTo: `${process.env.NEXT_PUBLIC_APP_URL}/auth/callback`,
+                    emailRedirectTo: `${appUrl}/auth/callback`,
                 }
             })
             if (error) throw error
@@ -76,10 +77,11 @@ export default function SignupPage() {
     const handleGoogleSignup = async () => {
         setGoogleLoading(true)
         try {
+            const appUrl = (process.env.NEXT_PUBLIC_APP_URL || window.location.origin).replace(/\/+$/, '')
             const { error } = await supabase.auth.signInWithOAuth({
                 provider: 'google',
                 options: {
-                    redirectTo: `${process.env.NEXT_PUBLIC_APP_URL}/auth/callback`,
+                    redirectTo: `${appUrl}/auth/callback`,
                 },
             })
             if (error) throw error
